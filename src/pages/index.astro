@@ -32,28 +32,29 @@ const marks = [
 ];
 
 const run = [
-  'curl -O https://raw.githubusercontent.com/arockiaraj1994/dev-playbook/main/docker-compose.yml',
-  'docker compose up -d',
+  'git clone https://github.com/arockiaraj1994/dev-playbook.git',
+  'cd dev-playbook',
+  'docker compose up -d --build',
 ];
 
 const install = [
   '/plugin marketplace add arockiaraj1994/dev-playbook',
   '/plugin install dev-playbook@dev-playbook',
-  '/dev-playbook-init',
+  '/dev-playbook:dev-playbook-init',
 ];
 
-const codexAdd = ['codex mcp add dev-playbook --url http://localhost:8420/sse'];
+const codexAdd = ['codex mcp add dev-playbook --url http://127.0.0.1:8420/mcp'];
 
-const cursorAdd = ['{ "mcpServers": { "dev-playbook": { "url": "http://localhost:8420/sse" } } }'];
+const cursorAdd = ['{ "mcpServers": { "dev-playbook": { "url": "http://127.0.0.1:8420/mcp" } } }'];
 
 const box = [
   {
     name: 'Run it with Docker',
-    items: 'one Compose file, one command, on port 8420',
+    items: 'a local Docker build on port 8420',
   },
   {
     name: 'Claude Code plugin',
-    items: 'install it, run /dev-playbook-init, and it wires everything up',
+    items: 'install it, run /dev-playbook:dev-playbook-init, and it wires everything up',
   },
   {
     name: 'Reads before it writes',
@@ -69,7 +70,7 @@ const box = [
   },
   {
     name: 'Dashboard',
-    items: 'authoring wizard, four-tab editor, adoption and latency',
+    items: 'authoring wizard, document editor, adoption and latency',
   },
 ];
 
@@ -99,8 +100,7 @@ const description =
       </div>
 
       <p class="hero__clients">
-        Run the server with Docker, then two commands in Claude Code. Cursor, Windsurf, Zed and any
-        MCP client connect over SSE.
+        Run the server with Docker, then connect your editor over Streamable HTTP or legacy SSE.
       </p>
     </div>
   </section>
@@ -185,19 +185,20 @@ const description =
       <div class="spine__body">
         <h2 class="h2">Put it in front of your agent this afternoon.</h2>
 
-        <p><b>1. Run the server</b> - download the Compose file and start it with Docker.</p>
+        <p><b>1. Run the server</b> - clone the v3 release candidate and build it locally.</p>
         <CopyBlock lines={run} />
 
         <p><b>2. Connect Claude Code</b> - install the plugin and run the setup command.</p>
         <CopyBlock lines={install} />
 
         <p>
-          <code>/dev-playbook-init</code> connects to the server, sets your standards up for the
-          repo, and turns on the guardrails. Full walk-through in{' '}
+          <code>/dev-playbook:dev-playbook-init</code> checks the server and previews missing standards for your approval. Full walk-through in{' '}
           <a href="/docs/get-started/">Get started</a>.
         </p>
 
-        <p><b>Other editors</b> - any MCP client connects to the same server over SSE.</p>
+        <p><b>Sharing with a team?</b> Use <a href="/docs/self-host/auth/">built-in OAuth 2.1</a> for browser sign-in and consent, or connect an existing identity provider.</p>
+
+        <p><b>Other editors</b> - connect over Streamable HTTP at <code>/mcp</code>.</p>
 
         <p><b>Codex</b> - one command in the terminal:</p>
         <CopyBlock lines={codexAdd} />
@@ -207,7 +208,7 @@ const description =
 
         <p>
           These give Cursor and Codex the playbook tools. The guardrails hooks and{' '}
-          <code>/dev-playbook-init</code> are Claude Code only - elsewhere, ask the agent to read the
+          <code>/dev-playbook:dev-playbook-init</code> are Claude Code only - elsewhere, ask the agent to read the
           standards and it calls the tools. More in <a href="/docs/plugin/">the plugin docs</a>.
         </p>
       </div>

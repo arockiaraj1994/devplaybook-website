@@ -14,8 +14,8 @@ teams actually start.
 
 ## How you use it
 
-1. **Run the server** with Docker - one command.
-2. **Connect Claude Code** - install the plugin and run `/dev-playbook-init`.
+1. **Run the server** from a local checkout with Docker.
+2. **Connect Claude Code** - install the plugin and run `/dev-playbook:dev-playbook-init`.
 
 Then your agent picks up the rules automatically every time you code in that repo.
 
@@ -26,7 +26,7 @@ Then your agent picks up the rules automatically every time you code in that rep
 | Piece | What it is |
 | --- | --- |
 | The MCP server | [Nine `playbook_*` tools](/docs/tools/) - one read tool per kind of document, plus search and scaffolding. What agents talk to. |
-| The Claude Code plugin | [The plugin](/docs/plugin/) connects to the server, adds `/dev-playbook-init`, and enforces the guardrails with hooks. |
+| The Claude Code plugin | [The plugin](/docs/plugin/) connects to the server, adds `/dev-playbook:dev-playbook-init`, and enforces the guardrails with hooks. |
 | The dashboard | A browser UI for [authoring standards](/docs/concepts/standards-store/) and reading telemetry. Runs alongside the server. |
 
 ## Read more

@@ -5,59 +5,55 @@ sidebar:
   order: 1
 ---
 
-Installing the plugin and running `/dev-playbook-init` is covered in
-[Get started](/docs/get-started/). This page is how it connects, and everything you can change
-afterwards from `/plugin` → dev-playbook → Configure.
+The plugin connects to a separately running v3 Dev Playbook server over SSE.
+It includes two skills, a setup command and two Python 3 hooks. The default
+connection uses http://localhost:8420/sse. Run the server from a matching
+checkout with `docker compose up -d --build`.
 
-## How it connects
+## Install
 
-The plugin talks to a dev-playbook server you run yourself - a local Docker container by default -
-over MCP (SSE). It carries no server of its own. The bundled connection points at `server_url`, and
-`/dev-playbook-init` also registers the same server at user scope, so `dev-playbook` shows up in
-`claude mcp list` and across your projects. If the tools appear twice, that is the two
-registrations - drop the user-scope one with `claude mcp remove --scope user dev-playbook`.
+For a published version, use these Claude Code commands.
 
-| Setting | Default | For |
-| --- | --- | --- |
-| `server_url` | `http://localhost:8420/sse` | Your server's MCP SSE endpoint - a local Docker server, or a shared team server. |
-| `token` | *(empty)* | Bearer token, from `POST /auth/login`. Only when the server has auth on. |
-| `enforce_standards` | `false` | Force the edit gate on regardless of the marker (see below). |
-| `server_path` | *(empty)* | Contributors only: run the server from a source checkout via `scripts/playbook-mcp.sh` instead of Docker. |
-
-## Enforcement (the edit gate)
-
-`/dev-playbook-init` **arms** the gate - it drops a marker the hook reads - and marks the repos it
-configures. After that, in any repo that has **not** been configured, `Write` and `Edit` are denied,
-with a reason naming `/dev-playbook-init`. Every edit, not just the first: a gate that closes once is
-not a gate.
-
-A repo counts as configured when a local standards database has its project, **or** init left a
-per-repo marker - the path that works when the database lives inside a container. Set
-`enforce_standards: true` to force the gate on without running init.
-
-Off until you run init, because installing a plugin should not start blocking anyone's edits by
-surprise.
-
-## The hooks
-
-| Hook | When | What |
-| --- | --- | --- |
-| SessionStart | New session | This project's guardrails, in context, unasked. |
-| PreToolUse | `Write` / `Edit` | The definition of done, and the edit gate. |
-
-The hooks read the standards database directly with stdlib `sqlite3` when it is on the same machine,
-and fall back to the markers when the server is remote (Docker), so they never need an MCP round
-trip. Any failure exits silently: a hook must never be the reason a session is broken.
-
-## Contributors: run from source
-
-Instead of Docker you can run the server from a checkout over stdio, wired up manually:
-
-```bash
-claude mcp add dev-playbook-local -- \
-  env PLAYBOOK_SERVER_PATH=/path/to/dev-playbook/mcp \
-  /path/to/plugin/scripts/playbook-mcp.sh
+```text
+/plugin marketplace add arockiaraj1994/dev-playbook
+/plugin install dev-playbook@dev-playbook
 ```
 
-`scripts/playbook-mcp.sh` (and `scripts/sse_bridge.py` for team mode) need `uv` and the repo
-sources; they are not used by the default SSE connection.
+For an unpublished checkout use `claude --plugin-dir ./plugins/dev-playbook`
+from the checkout. Reload Claude Code and run
+`/dev-playbook:dev-playbook-init` in the repository you want to configure.
+The plugin checks the service before changing settings. It uses its bundled MCP
+registration. The setup helper never replaces a user-scope entry.
+
+| Option | Default | Use |
+|---|---|---|
+| server_url | http://localhost:8420/sse | Full SSE endpoint, including /sse. Use HTTPS remotely. |
+| token | Empty | Sensitive bearer token for authenticated servers. |
+| enforce_standards | true | Deny Write and Edit in unconfigured repositories. |
+| server_path | Empty | Optional path for the contributor launcher. |
+
+For a server using [built-in or external OAuth](/docs/self-host/auth/),
+the SSE connection and hooks need a current access token scoped to the public
+MCP resource. The plugin cannot refresh it. For interactive sign-in use an
+OAuth-capable Streamable HTTP client.
+
+The session hook supplies guardrails. The edit hook resolves the target from the
+file's Git root, consults the project API and supplies its definition of done.
+During connection outages hooks can use the local database or a configuration
+marker. They report HTTP refusals and stop enforcing-mode edits until access
+is restored. Use HTTPS for remote endpoints and configure the final URL directly.
+Use PLAYBOOK_SERVER_URL=off to skip network lookups. Enforcement covers matching
+editor operations. It cannot guarantee all code follows a standard.
+
+The using-standards skill describes the nine tools. The scaffold-standards skill
+previews a missing project and requests permission before creating it. The
+optional global step adds a managed block to ~/.claude/CLAUDE.md and an
+enforcement marker in the plugin data folder. To undo that step, remove only
+the block between the dev-playbook markers and the enforce file at the reported
+path. Set enforce_standards to false for advisory behavior. Remove a configured
+marker only for a repository being disconnected.
+
+If an older setup also added a user-scope entry, verify it belongs to this plugin
+before using `claude mcp remove --scope user dev-playbook`. Uninstall with
+`claude plugin uninstall dev-playbook@dev-playbook`. Server data persists
+independently. See [Privacy](https://github.com/arockiaraj1994/dev-playbook/blob/main/PRIVACY.md) and [server setup](/docs/get-started/).

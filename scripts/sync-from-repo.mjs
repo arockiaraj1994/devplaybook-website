@@ -50,7 +50,7 @@ function render({ from, title, description, sidebar }) {
 
   // Starlight renders the title as the page h1, so the source's own h1 would
   // duplicate it.
-  const body = src.replace(/^#\s+.*(\r?\n)+/, '').trimEnd();
+  const body = src.replace(/^#\s+.*(\r?\n)+/, '').replaceAll('(README.md#upgrading)', '(/docs/self-host/run/#upgrading)').trimEnd();
 
   const front = [
     '---',

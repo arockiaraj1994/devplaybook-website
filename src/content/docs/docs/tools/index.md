@@ -1,12 +1,12 @@
 ---
 title: The tool surface
-description: Nine playbook_ tools - one read tool per kind of document, plus search, a catalogue, and the one that writes.
+description: Nine playbook_ tools - one read tool per kind of document, plus search, a catalogue, and the one that writes. When creation is disabled, clients discover eight readers. Check `isError` before using a result.
 sidebar:
   order: 0
 ---
 
 Nine tools, namespaced `playbook_`. One read tool per kind of document, a search, a catalogue, and
-one that writes.
+one that writes. When creation is disabled, clients discover eight readers. Check `isError` before using a result.
 
 | Tool | Returns | Writes |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ one that writes.
 | [`playbook_get_patterns`](/docs/tools/get-patterns/) | Implementation patterns, or one by name | no |
 | [`playbook_get_workflow`](/docs/tools/get-workflow/) | The workflow matching an intent, or one by name | no |
 | [`playbook_get_gates`](/docs/tools/get-gates/) | The definition of done and the verify scripts | no |
-| [`playbook_find_standards`](/docs/tools/find-standards/) | Search results, or the whole list when given no query | no |
+| [`playbook_find_standards`](/docs/tools/find-standards/) | Search results, or a page of documents when given no query | no |
 | [`playbook_list_templates`](/docs/tools/list-templates/) | The pack catalogue: rule counts, placeholders, per-pack detail | no |
 | [`playbook_scaffold_standards`](/docs/tools/scaffold-standards/) | A new standards project | **yes** |
 
@@ -34,8 +34,7 @@ client can decide which calls to confirm before making them. A client that sees 
 entitled to assume the worst, so none go out bare.
 
 The one that writes is additive but **not idempotent**: it creates a standards project and refuses
-to merge into an existing one. Clients should confirm it; agents should call it with `dry_run=True`
-first.
+to merge into an existing one. The default call previews. After approval send `dry_run=false` and the exact `preview_id` returned by that preview.
 
 ## Every error carries a next move
 

@@ -6,7 +6,7 @@ sidebar:
 ---
 
 ```python
-playbook_get_agents(project: str)
+playbook_get_agents(project: str, document: str = None)
 ```
 
 Read-only. The documents that orient an agent in a project.
