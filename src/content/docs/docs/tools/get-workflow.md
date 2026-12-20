@@ -11,6 +11,8 @@ playbook_get_workflow(project: str, intent: str = None, name: str = None)
 
 Read-only. The ordered steps for a kind of task.
 
+Supply either `name` or `intent`. If the match is ambiguous, clarify the task before proceeding.
+
 With `intent`, it matches your words against each workflow's triggers and returns the best fit - a
 bug fix and a new feature do not get the same one. With `name`, it returns that workflow. With
 neither, it lists them.

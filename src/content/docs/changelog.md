@@ -14,6 +14,91 @@ changes after 1.0.0 will bump the **major**.
 
 ## [Unreleased]
 
+### Server 3.0.0rc1 and plugin 0.5.0-rc.1
+
+- **Breaking change** — Scaffolding previews by default. Review the manifest
+  with the owner and supply its `preview_id` with `dry_run=false` to create.
+  Invalid arguments, stale previews and duplicate projects return MCP errors.
+- Added Streamable HTTP alongside SSE and stdio. Readers now report structured
+  outcomes, support paged discovery and distinguish ambiguous workflow and
+  pattern requests. Updated agent guidance and verification examples.
+- Shared deployments now default to built-in OAuth with browser consent, PKCE,
+  client registration, rotating refresh tokens, revocation and audit history.
+  Configure the canonical HTTPS resource before upgrading. External OAuth with
+  introspection and explicit manual bearer mode remain available. Legacy SSE
+  sessions check the authenticated owner. Old unbounded dashboard sessions expire.
+- Fixed local dashboard administration. Shared listeners require authentication
+  and non-default credentials. Enable MCP creation explicitly on shared hosts.
+  Existing token values migrate to verifiers on startup. Back up the store first.
+- New installations start empty. Tightened build inputs, updated the dashboard
+  sanitizer and added distribution and plugin checks to CI.
+- Plugin setup checks the server and previews global changes before applying
+  them. See [Upgrading](/docs/self-host/run/#upgrading) for migration and rollback.
+
+## [2.1.1] - 2026-11-11
+
+### Security - MCP server v2.1.1 - vulnerable dependencies
+
+Trivy reported 3 critical and 14 high findings in the 2.1.0 image, all in
+locked Python dependencies. Upgraded: PyJWT 2.12.1 -> 2.15.1 (authentication
+bypasses), mcp 1.27.0 -> 1.30.0 (HTTP transports did not verify the caller),
+starlette 1.0.0 -> 1.10.0, cryptography 46.0.7 -> 50.0.2, anyio 4.13.0 ->
+4.16.0, certifi 2026.2.25 -> 2026.10.23, python-multipart 0.0.26 -> 0.0.33,
+idna 3.11 -> 3.20 and pydantic-settings 2.13.1 -> 2.16.2. `mcp` now requires
+`>=1.28.1,<2`: 2.x is a breaking release and is not adopted here. pip-audit
+and Trivy report no fixable vulnerability. No code changes. (Redmine #683)
+
+### Fixed - plugin v0.4.2 - non-git folders in a workspace
+
+A session started in a folder of several repos (`~/projects`) that edited a
+folder without its own `.git` (`~/projects/trade-diary`) named the workspace
+(`'projects'`) instead of the folder. The hook now names the top-level folder
+under the workspace that holds the file, and a loose file in the workspace
+folder itself is not checked. The server is unchanged at 2.1.0. (Redmine #635)
+
+## [2.1.0] - 2026-10-30
+
+First tagged release since 0.3.0. It collects every change below, including
+the untagged 0.4 to 2.0 server versions and plugin versions 0.2.0 to 0.4.1.
+
+### Fixed - plugin v0.4.1 / MCP server v2.1.0 - hooks recognise configured repos
+
+The plugin hooks named the repo from the session's working directory and looked
+it up in a local DB or marker file. Against a Docker server, every edit was
+reported as "no standards project" - even in repos that have one - and no
+definition of done was ever injected. (Redmine #635)
+
+- **Repo from the edited file's git root** - the edit gate checks the repo the
+  file belongs to, not the session cwd (`~/projects`, a `src/` subfolder, a
+  Codex thread folder). A file outside any repo is not checked. A `.git` at `/`,
+  `$HOME` or the temp dir is ignored. SessionStart stays quiet in a folder that
+  holds several repos.
+- **Server lookup** - new read-only `GET /api/projects/{name}` (bearer auth, like
+  `/sse`) returns whether the project exists, its guardrails and its definition
+  of done. The hooks ask it first (`server_url` / `token`, or
+  `PLAYBOOK_SERVER_URL`), and fall back to the local DB and markers when it
+  cannot be reached.
+- **Name matching ignores case and `-`/`_`/`.`** - in the hooks and in every MCP
+  tool, so `mytrip` resolves to `my-trip`; an ambiguous match resolves to nothing.
+- **Once per project** - the definition of done is injected once per session
+  per project, so a session editing two repos gets both.
+- **Migration of pre-v2 projects** - on startup, `core/guardrails.md`,
+  `core/git.md`, `core/glossary.md` and `core/definition-of-done.md` move to
+  their v2 paths (never over an existing v2 document), and path mentions inside
+  documents are rewritten. Without it a v1.1 database served no guardrails or
+  definition of done under v2.
+
+### Changed - dev-playbook plugin v0.4.0 - enforce standards by default
+
+`enforce_standards` now defaults to `true` instead of `false`. A fresh install
+blocks `Write`/`Edit` in any repo with no matching dev-playbook standards
+project until `/dev-playbook-init` is run there, rather than only warning.
+Existing installs keep whatever value they already set (a local `pluginConfigs`
+override always wins over the manifest default) and are unaffected until they
+update.
+
+- Plugin bumped to **0.4.0**; marketplace entry updated.
+
 ### Added - dev-playbook plugin v0.3.0 - Docker-first, one command to set up
 
 The plugin no longer runs the server from a source checkout. It connects to a

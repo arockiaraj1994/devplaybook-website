@@ -5,56 +5,35 @@ sidebar:
   order: 9
 ---
 
-```python
-playbook_scaffold_standards(project: str, languages: list[str],
-                            placeholders: dict = None, dry_run: bool = False)
+For a Python project called billing, begin with a preview.
+
+```text
+playbook_list_templates(language="python")
+playbook_scaffold_standards(project="billing", languages=["python"],
+    placeholders={"python_package":"billing"}, dry_run=true)
 ```
 
-**This tool writes.** It is additive but not idempotent: it creates a standards project and
-refuses to merge into an existing one.
+Show the proposed documents, commands, versions and values to the project
+owner. Only after approval, repeat the same inputs with the returned
+`structuredContent.preview_id` and an explicit write flag.
 
-## Always dry run first
-
-```python
-playbook_list_templates()
-
+```text
 playbook_scaffold_standards(project="billing", languages=["python"],
-    placeholders={"package": "acme.billing"}, dry_run=True)
-# renders the manifest, writes nothing
-
-playbook_scaffold_standards(project="billing", languages=["python"],
-    placeholders={"package": "acme.billing"}, dry_run=False)
-# writes it
+    placeholders={"python_package":"billing"}, dry_run=false,
+    preview_id="<approved preview ID>")
+playbook_get_guardrails(project="billing")
+playbook_get_workflow(project="billing", intent="add pagination to /orders")
 ```
 
-`dry_run=True` renders the full manifest and writes nothing, so an agent can show you what it
-is about to create before it creates it. Never write on the first call.
+Omitting `dry_run` previews. A changed manifest needs a new preview and
+approval. The digest detects changes. Human consent is the client's
+responsibility. Creation is additive and refuses existing projects. After a
+lost response, check for the project before retrying.
 
-## What gets created
+Documents, including AGENTS.md and scripts, are stored in SQLite. No files
+are installed in the target checkout. Use repository-native commands, review
+examples before use, and record missing prerequisites. Document health
+describes the standards corpus. It does not measure code quality or test results.
 
-Guardrails, definition of done, architecture and git rules, task workflows, and per-language
-standards, anti-patterns and testing docs. Around 25 documents for one language.
 
-## It refuses to merge
-
-Scaffolding over an existing project is an error, not a merge. The error says so and points at
-the read tools. A merge would have to decide which of two conflicting rules wins, and nothing
-in the store records which one you meant.
-
-To change standards after scaffolding, edit them - in the dashboard's four-tab viewer, or
-directly in the store.
-
-## One implementation, two front doors
-
-This tool contains no scaffolding logic of its own. It calls `scaffold_service.py`, the same
-function the dashboard's creation wizard calls, and a test diffs the two resulting stores. The
-path you took cannot change what you got.
-
-## Turning it off
-
-`config.toml` carries `[enable] scaffold`, default true. Set it false and the write tool is
-neither advertised nor callable; the read tools are unaffected.
-
-With auth enabled, scaffolding additionally requires an admin token. With auth disabled every
-principal is `role="user"`, so an unconditional admin gate would lock the tool out of the
-default local configuration entirely - which is why the gate is conditional on auth being on.
+On shared servers creation requires an enabled writer and admin permission. In OAuth mode request `playbook:scaffold`. Check `isError` and repeat the preview if inputs change.

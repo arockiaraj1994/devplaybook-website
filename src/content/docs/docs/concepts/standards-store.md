@@ -22,18 +22,17 @@ page is how you list them.
 
 ## First boot
 
-The standards tables are seeded from a JSON file - `mcp/data/standards_seed.json` by default,
-overridable with `MCP_STANDARDS_SEED`. The seed loads **only when the tables are empty**, so
+New stores start empty. Optionally set `MCP_STANDARDS_SEED` to a trusted JSON file. The seed loads **only when the tables are empty**, so
 restarting the server never overwrites what you have authored.
 
-## Corpus health
+## Document health
 
 `standards_scanner.py` runs validation rules against the store's rows and scores the result.
-The dashboard surfaces that as corpus health, which is how you find the document that was
+The dashboard surfaces that as document health, which is how you find the document that was
 scaffolded and never edited.
 
 ## Authoring in the browser
 
-Admins create projects through a six-step wizard and edit any document in a four-tab viewer:
-Formatted, Source, Code, and Edit. Writes use optimistic concurrency, so two people editing the
+Admins create projects through a setup wizard and edit any document in a three-tab viewer:
+Formatted, Source and Edit. Writes use optimistic concurrency, so two people editing the
 same document get a conflict rather than a silent overwrite.

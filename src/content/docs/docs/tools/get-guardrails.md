@@ -6,7 +6,7 @@ sidebar:
 ---
 
 ```python
-playbook_get_guardrails(project: str)
+playbook_get_guardrails(project: str, document: str = None)
 ```
 
 Read-only. The rules that apply to every change, regardless of language.

@@ -5,42 +5,33 @@ sidebar:
   order: 1
 ---
 
-Two steps: start the dev-playbook server, then point Claude Code at it. A few commands, and a few
-minutes while Docker does the work.
+These instructions use the **v3 release candidate** on the main branch. [Review the upgrade steps](/docs/self-host/run/#upgrading) before reusing an existing database.
 
-## 1. Run the server with Docker
+## Run a local server
 
-Download the Compose file and start it:
+Compose builds the checkout. Run these commands on a trusted machine with Git and Docker Compose installed.
 
 ```bash
-curl -O https://raw.githubusercontent.com/arockiaraj1994/dev-playbook/main/docker-compose.yml
-docker compose up -d
+git clone https://github.com/arockiaraj1994/dev-playbook.git
+cd dev-playbook
+docker compose up -d --build
+curl -i http://127.0.0.1:8420/healthz
 ```
 
-That is the whole server. The Compose file builds and runs dev-playbook for you - nothing else to
-download. When it finishes, it is running at **http://localhost:8420**, with a dashboard at
-**http://localhost:8420/dashboard/**.
+Check the version header for `3.0.0rc1`. Open [the local dashboard](http://127.0.0.1:8420/dashboard/). A new local store starts empty. Sign in with `admin` / `admin` unless you set a different password before startup. Keep this configuration on loopback.
 
-Stop it any time with `docker compose down`.
+## Connect Claude Code
 
-## 2. Connect Claude Code
-
-Install the plugin and run the setup command:
-
-```
+```text
 /plugin marketplace add arockiaraj1994/dev-playbook
 /plugin install dev-playbook@dev-playbook
-/dev-playbook-init
+/dev-playbook:dev-playbook-init
 ```
 
-`/dev-playbook-init` connects Claude Code to the server you just started, sets up your standards for
-this repo - it offers to create them if the repo has none - and turns on the guardrails. Restart
-Claude Code once when it asks.
+Run setup in the target repository. Review any proposed project and commands before approving creation. Global instructions are optional. See [plugin settings](/docs/plugin/) for hook behavior.
 
-That is it. From now on, whenever you code in that repo, the agent reads your guardrails and the
-workflow before it writes, and checks the definition of done before it calls the work finished.
+## Connect another editor
 
-## Using another editor?
+Choose Streamable HTTP and register `http://127.0.0.1:8420/mcp`. Legacy SSE clients can use `http://127.0.0.1:8420/sse`. For a shared server use the [OAuth setup](/docs/self-host/auth/) and the public HTTPS address.
 
-Any MCP client - Cursor, Windsurf, Zed and others - can connect to the same server over SSE at
-`http://localhost:8420/sse`. Add it in your editor's MCP settings.
+Confirm nine tools locally or eight with creation disabled. Ask the agent to read the guardrails and select a workflow for the repository before editing. Check the returned project name. Stop the server with `docker compose down`.

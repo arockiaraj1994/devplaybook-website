@@ -7,10 +7,10 @@ sidebar:
 
 ```python
 playbook_find_standards(project: str, query: str = None,
-                        type: str = None, top_k: int = None)
+                        type: str = None, top_k: int = None, offset: int = 0)
 ```
 
-Read-only. With no `query`, it lists everything in the project - which is how you find out what
+Read-only. With no `query`, it lists a page of documents in the project - which is how you find out what
 a project contains without guessing at refs.
 
 ## Arguments
@@ -21,6 +21,7 @@ a project contains without guessing at refs.
 | `query` | Optional. Omit to list the whole project. |
 | `type` | Optional filter by document type. |
 | `top_k` | Optional cap on results. |
+| `offset` | Pass the previous response’s `structuredContent.next_offset` until it is absent. |
 
 ## How it scores
 

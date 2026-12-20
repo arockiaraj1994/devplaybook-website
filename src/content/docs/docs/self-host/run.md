@@ -5,59 +5,47 @@ sidebar:
   order: 1
 ---
 
-Most people never need this page: [Get started](/docs/get-started/) runs the server with one
-Docker command and the [plugin](/docs/plugin/) connects to it. This is the detail behind that -
-Compose, source, ports and the dashboard.
+## Docker Compose
 
-## Docker, the simple way
-
-Download the Compose file and start it. It builds dev-playbook from GitHub, so nothing else has to
-be checked out:
+Build the v3 candidate from the checkout. The host publishes port 8420 on loopback and the container listens on port 3000.
 
 ```bash
-curl -O https://raw.githubusercontent.com/arockiaraj1994/dev-playbook/main/docker-compose.yml
-docker compose up -d
+git clone https://github.com/arockiaraj1994/dev-playbook.git
+cd dev-playbook
+docker compose up -d --build
+curl -i http://127.0.0.1:8420/healthz
 ```
 
-Dashboard at `http://localhost:8420/dashboard/`, MCP over SSE at `http://localhost:8420/sse`. Stop
-it with `docker compose down`. It runs with a default `admin`/`admin` login, published to
-`127.0.0.1` only.
+Use [Get started](/docs/get-started/) to connect an editor. Keep the backend private and follow [OAuth setup](/docs/self-host/auth/) before sharing it.
 
-## From source
+## Source and local data
+
+For a local stdio client with Python 3.12 and uv installed, use this command.
 
 ```bash
-cd mcp
-uv sync
-uv run server.py            # HTTP + SSE on :8420, plus the dashboard
-uv run server.py --stdio    # MCP over stdio; no port, no dashboard
+uv run --locked --directory /absolute/path/to/dev-playbook/mcp server.py --stdio
 ```
 
-Both transports share one server instance and one set of initialization options, so the tool
-surface is identical across them by construction. `--stdio` is what a from-source plugin setup
-launches; SSE is what the Docker server and a shared team instance run.
+A stdio process trusts its operator. Its database is separate from Docker's
+named volume. To use the same documents as Docker, connect over HTTP.
+To serve the dashboard and MCP directly from source, omit `--stdio`.
 
-## Docker, standalone
 
-```bash
-docker build -t dev-playbook .
-docker run -d \
-  --name dev-playbook \
-  -p 127.0.0.1:8420:3000 \
-  -e MCP_ADMIN_PASSWORD=changeme \
-  -v playbook-data:/data \
-  --restart unless-stopped \
-  dev-playbook
-```
+## Upgrading
 
-## About that port
 
-8420 is a dedicated port in a quiet band, clear of the common framework defaults (3000, 5000, 8000,
-8080). The container listens on 3000 internally; the host publishes 8420, to `127.0.0.1` only, so
-nothing on your network can reach it until you decide otherwise.
 
-:::caution
-Before binding to `0.0.0.0`, set a strong `MCP_ADMIN_PASSWORD`. A LAN-reachable instance on the
-default `admin`/`admin` is not a configuration anyone chose on purpose.
-:::
-
-Next: [configuration](/docs/self-host/config/) and [auth and tokens](/docs/self-host/auth/).
+1. Choose the authentication mode before upgrading. Record the previous image digest, checkout revision, config and volume.
+   Stop writers. Make a consistent SQLite backup with the SQLite backup API or
+   copy the entire stopped volume including sidecars. Protect the backup.
+2. Restore into a separate test volume. Startup moves pre-v2 core documents
+   and replaces plaintext token storage with verifiers. Existing tokens still
+   authenticate. Save any tokens you need before upgrading or replace them.
+   Check projects containing both old and new document paths manually.
+3. Update old clients to pass the approved preview ID. Remove stale duplicate
+   registrations only after confirming their ownership. Verify reads, login,
+   creation, a second startup and rollback against the copy.
+4. Rebuild using `docker compose up -d --build` from the desired revision,
+   then verify the version header, document counts and tool list. For rollback
+   stop writers, restore the original backup and use the prior image and
+   configuration. Never downgrade a migrated volume in place.
